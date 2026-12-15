@@ -1,0 +1,33 @@
+﻿Requirement or test ID,Given or starting state,Action,Expected result,Actual result,Evidence file,Pass fail or not run,Next action
+E01,Fresh seeded database (or state from earlier steps),GET /health,HTTP 200.,HTTP 200,evidence/examples.md (section E01),PASS,-
+E02,Fresh seeded database (or state from earlier steps),GET /books,"HTTP 200. B1=2, B2=1, B3=3 available.",HTTP 200,evidence/examples.md (section E02),PASS,-
+E03,Fresh seeded database (or state from earlier steps),GET /books?q=dEsIgN,HTTP 200. Only B2 Design Notes.,HTTP 200,evidence/examples.md (section E03),PASS,-
+E04,Fresh seeded database (or state from earlier steps),GET /books/B2,HTTP 200.,HTTP 200,evidence/examples.md (section E04),PASS,-
+E05,Fresh seeded database (or state from earlier steps),GET /books/B99,HTTP 404.,HTTP 404,evidence/examples.md (section E05),PASS,-
+E06,Fresh seeded database (or state from earlier steps),POST /loans,"HTTP 201. due_day 10, returned false.",HTTP 201,evidence/examples.md (section E06),PASS,-
+E07,Fresh seeded database (or state from earlier steps),GET /books/B2,HTTP 200.,HTTP 200,evidence/examples.md (section E07),PASS,-
+E08,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 409.,HTTP 409,evidence/examples.md (section E08),PASS,-
+E09,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 404.,HTTP 404,evidence/examples.md (section E09),PASS,-
+E10,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 422.,HTTP 422,evidence/examples.md (section E10),PASS,-
+E11,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 422.,HTTP 422,evidence/examples.md (section E11),PASS,-
+E12,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 422.,HTTP 422,evidence/examples.md (section E12),PASS,-
+E13,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 201.,HTTP 201,evidence/examples.md (section E13),PASS,-
+E14,Fresh seeded database (or state from earlier steps),POST /loans,HTTP 409.,HTTP 409,evidence/examples.md (section E14),PASS,-
+E15,Fresh seeded database (or state from earlier steps),GET /loans/overdue?current_day=8,"HTTP 200. Day 8: nothing overdue (B3 loan due day 8, B2 due day 10).",HTTP 200,evidence/examples.md (section E15),PASS,-
+E16,Fresh seeded database (or state from earlier steps),GET /loans/overdue?current_day=10,HTTP 200.,HTTP 200,evidence/examples.md (section E16),PASS,-
+E17,Fresh seeded database (or state from earlier steps),GET /loans/overdue?current_day=11,HTTP 200.,HTTP 200,evidence/examples.md (section E17),PASS,-
+E18,Fresh seeded database (or state from earlier steps),GET /loans/overdue,HTTP 422.,HTTP 422,evidence/examples.md (section E18),PASS,-
+E19,Fresh seeded database (or state from earlier steps),POST /loans/1/return,HTTP 200.,HTTP 200,evidence/examples.md (section E19),PASS,-
+E20,Fresh seeded database (or state from earlier steps),POST /loans/1/return,HTTP 409.,HTTP 409,evidence/examples.md (section E20),PASS,-
+E21,Fresh seeded database (or state from earlier steps),GET /books/B2,HTTP 200.,HTTP 200,evidence/examples.md (section E21),PASS,-
+E22,Fresh seeded database (or state from earlier steps),POST /loans/999/return,HTTP 404.,HTTP 404,evidence/examples.md (section E22),PASS,-
+E23,Fresh seeded database (or state from earlier steps),GET /loans/overdue?current_day=11,HTTP 200.,HTTP 200,evidence/examples.md (section E23),PASS,-
+E24,Fresh seeded database (or state from earlier steps),GET /nope,HTTP 404.,HTTP 404,evidence/examples.md (section E24),PASS,-
+E27,Fresh seeded database (or state from earlier steps),GET /loans/99999999999999999999,HTTP 422.,HTTP 422,evidence/examples.md (section E27),PASS,-
+E25,Fresh seeded database (or state from earlier steps),GET /loans/overdue?current_day=11,HTTP 200. Identical to E23 response (data persisted in SQLite).,HTTP 200,evidence/examples.md (section E25),PASS,-
+E26,Fresh seeded database (or state from earlier steps),GET /books/B3,HTTP 200.,HTTP 200,evidence/examples.md (section E26),PASS,-
+AUTO-01,Clean temp DB per test,python -m pytest -v (30 tests),all pass,30 passed,evidence/pytest-output.txt,PASS,Re-run on the student's own computer
+AUTO-02,5 deliberate breaks applied to a temporary copy of the code,python scripts/mutation_check.py,tests detect each break,5/5 detected,evidence/mutation-check.txt,PASS,-
+AUTO-03,Project copied to empty folder; new venv per Python version,"pip install -r requirements-dev.txt; seed --reset; pytest; capture_examples; mutation_check (Python 3.13.18 and 3.12.3, Linux)",30 passed; 27/27 PASS; 5/5 mutations detected; no .db created by pytest,30 passed; 27/27 PASS; 5/5 detected; data/ held only books.csv (both versions),evidence/clean-env-run.txt,PASS,-
+USER-01,"Student's Windows machine, Python 3.14.11",follow README; pytest; capture_examples,30 passed; 27/27 PASS,NOT RUN,-,not run,Student must run and record actual result
+USER-02,Student's browser,open /docs and screenshot,Swagger page visible,NOT RUN,-,not run,Student takes screenshot into evidence/screenshots/

@@ -1,0 +1,11 @@
+﻿Entity or route,Required fields,Invariant,Failure,Response
+Entity: books,"id (B1-B3), title",id unique; title unique; NO stored availability,unknown id,404 BOOK_NOT_FOUND
+Entity: copies,"id, book_id",one row per physical copy; total copies = rows per book (6 in total),book_id not in books,blocked by foreign key
+Entity: loans,"id, book_id, borrower_alias, checkout_day, due_day, returned",due_day = checkout_day + 7; NO stored overdue flag; one active loan per alias per title,bad/missing field; unknown book,422 VALIDATION_ERROR / 404
+GET /health,none,"always cheap, no DB write",-,200 {status: ok}
+GET /books?q=,q optional,case-insensitive title search; available = total - active loans (derived),q longer than 100 chars,200 list / 422
+GET /books/{book_id},book_id,derived availability never negative,unknown book,404 BOOK_NOT_FOUND
+POST /loans,"book_id, borrower_alias, checkout_day (int >= 1)",borrow = check + insert in one transaction; nothing written on refusal,unknown book / no copies / alias already holds title / invalid input,404 / 409 NO_COPIES_AVAILABLE / 409 DUPLICATE_ACTIVE_LOAN / 422
+GET /loans/{loan_id},loan_id int,-,unknown loan; non-integer id,404 LOAN_NOT_FOUND / 422
+POST /loans/{loan_id}/return,loan_id int,state checked before change; stock cannot increase twice,unknown loan; already returned,404 LOAN_NOT_FOUND / 409 ALREADY_RETURNED
+GET /loans/overdue?current_day=,current_day int >= 1 (required),overdue = current_day > due_day AND not returned; due day itself is not overdue,missing/0/non-integer current_day,200 report / 422 VALIDATION_ERROR

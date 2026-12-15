@@ -1,0 +1,20 @@
+﻿Test ID,Given,When,Then,Actual evidence
+T01 list,seed catalogue,GET /books,"B1=2, B2=1, B3=3; 6 available",test_list_books_returns_seed_catalogue - PASSED in evidence/pytest-output.txt
+T02 search,seed catalogue,"GET /books?q=DESIGN, q=stor",case-insensitive partial match,test_search_is_case_insensitive_and_partial - PASSED in evidence/pytest-output.txt
+T03 lookup,seed catalogue,GET /books/B3,"200 Data Stories, 3 available",test_get_book_by_id - PASSED in evidence/pytest-output.txt
+T04 missing book,seed,GET /books/B99,404 BOOK_NOT_FOUND,test_get_missing_book_returns_404 - PASSED in evidence/pytest-output.txt
+T05 borrow,B1 free,POST /loans day 3,"201, due day 10, availability falls by 1",test_borrow_success_sets_due_day_and_reduces_availability - PASSED in evidence/pytest-output.txt
+T06 zero copies,B2 on loan,second borrow of B2,409; 1 loan row; stock 0 not negative,test_borrow_one_copy_book_twice_is_refused - PASSED in evidence/pytest-output.txt
+T07 unknown book,empty loans,borrow B99,404; 0 loan rows,test_borrow_nonexistent_book_is_404_and_writes_nothing - PASSED in evidence/pytest-output.txt
+T08 invalid input,empty loans,11 malformed bodies,all 422; 0 loan rows,test_invalid_borrow_requests_are_rejected_before_any_write - PASSED in evidence/pytest-output.txt
+T09 return,B2 on loan,return loan,200; B2 available 1,test_return_success_restores_availability - PASSED in evidence/pytest-output.txt
+T10 duplicate return,loan already returned,return again,409; stock stays 1 of 1,test_duplicate_return_is_refused_and_stock_not_inflated - PASSED in evidence/pytest-output.txt
+T11 overdue boundary,"loan checkout 3, due 10",overdue day 10 then day 11,0 then 1 (days_overdue 1),test_overdue_boundary_matches_brief_worked_example - PASSED in evidence/pytest-output.txt
+T12 kit boundary,"loan checkout 1, due 8",overdue day 8 then 9,0 then 1,test_starter_kit_example_day1_due_day8_overdue_day9 - PASSED in evidence/pytest-output.txt
+T13 derived not stored,loan day 1,"overdue day 20, then day 5; inspect columns",count 1 then 0; no availability/overdue column,test_overdue_is_recomputed_per_request_and_not_stored - PASSED in evidence/pytest-output.txt
+T14 availability,B3 3 copies,"3 borrows, refuse 4th, return 1","available 0, then 1 (total 3, active 2)",test_availability_is_total_minus_active_loans - PASSED in evidence/pytest-output.txt
+T15 restart,loan stored,new app instance on same DB file,"loan and availability preserved, no re-seed",test_data_survives_application_restart - PASSED in evidence/pytest-output.txt
+T16 concurrency,B2 one copy,8 simultaneous borrowers,"exactly 1 success, 7 NO_COPIES_AVAILABLE",test_concurrent_borrows_cannot_oversell_last_copy - PASSED in evidence/pytest-output.txt
+T18 id range,empty DB,"GET and POST return with id 99999999999999999999, -1, 0","422, never 500",test_out_of_range_loan_ids_are_422_not_500 - PASSED in evidence/pytest-output.txt
+T19 no import side effect,LIBRARY_DB points to a missing file,import app.main in a subprocess,no database file created,test_importing_app_package_does_not_create_a_database - PASSED in evidence/pytest-output.txt
+T17 500 safety,forced internal error,GET /books,"JSON 500, no stack trace or detail",test_unexpected_error_returns_json_500_without_stack_trace - PASSED in evidence/pytest-output.txt

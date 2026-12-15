@@ -1,0 +1,27 @@
+﻿File or URL,Purpose,Open or run steps,Version,Access checked
+README.md,"Setup, run, reset, test, API summary, limitations",open in any text editor,v1,not yet - student to check
+"app/ (main, service, db, schemas, errors, config)",Application source / data access code,python -m uvicorn main:app,v1.0.1,n/a
+scripts/seed.py,"Schema + seed script (3 books, 6 copies) and reset",python scripts\seed.py --reset,v1.0.1,n/a
+data/books.csv,Untouched seed (copy of starter-kit books.csv),read by seed script,v1.0.1,n/a
+starter-kit/,Raw untouched starter files,reference,as supplied,n/a
+tests/test_api.py,30 automated tests,python -m pytest -v,v1.0.1,n/a
+docs/domain-diagram.png (+ .mmd),"Domain diagram, derived values marked",open image,v1.0.1,n/a
+docs/route-plan.md,Route plan incl. every error case,open,v1.0.1,n/a
+docs/schema.md,Schema documentation,open,v1.0.1,n/a
+docs/API_GUIDE.md,Endpoint guide with examples,open,v1.0.1,n/a
+docs/module-map.md,Module map + logging events,open,v1.0.1,n/a
+docs/BUG_LOG.md,Real bug log + decisions,open,v1.0.1,n/a
+docs/RELEASE_NOTES.md,Release notes + limitations,open,v1.0.1,n/a
+docs/AI_DISCLOSURE.md,AI-assistance disclosure,open; student completes own lines,v1.0.1,n/a
+evidence/examples.md (+ .json),Captured real request/response pairs incl. every refusal,python scripts\capture_examples.py,v1.0.1,n/a
+scripts/mutation_check.py,Reproduces the mutation check,python scripts\mutation_check.py,v1.0.1,n/a
+GITHUB_UPLOAD_GUIDE.md,Beginner Windows steps to put the project on GitHub,open,v1.0.1,n/a
+docs/AUDIT_REPORT.md,Independent audit of v1 and what was fixed,open,v1.0.1,n/a
+evidence/clean-env-run.txt,Real clean-environment install + test run,open,v1.0.1,n/a
+"requirements.txt, requirements-dev.txt, .gitignore",Pinned dependencies; ignore venv and database,pip install -r requirements-dev.txt,v1.0.1,n/a
+evidence/pytest-output.txt,Real pytest output,python -m pytest -v,v1.0.1,n/a
+evidence/mutation-check.txt,Proof tests can fail (real output),python scripts\mutation_check.py,v1.0.1,n/a
+worksheets/worksheet-01..06.csv,Completed starter-kit worksheets,open in Excel/Calc,v1.0.1,n/a
+evidence-log.csv / file-index.csv,Completed starter-kit logs,open in Excel/Calc,v1.0.1,n/a
+CS_python-backend-engineering_YourName_v1.docx,Completed student workbook,open in Word / Google Docs,v1.0.1,student to rename + check sharing
+SUBMISSION_GUIDE.md,How to submit + requirement checklist,open,v1.0.1,n/a

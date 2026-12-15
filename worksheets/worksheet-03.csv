@@ -1,0 +1,10 @@
+﻿API action,Initial stock,Request,Stored change,Result
+Borrow B2,B2 available 1 of 1,"POST /loans {B2, finch, day 3}","new loan: due_day 10, returned 0","201; B2 available derived as 0 (E06, E07)"
+Borrow B2 again,B2 available 0,"POST /loans {B2, heron, day 4}",none,409 NO_COPIES_AVAILABLE; no second active loan (E08)
+Borrow missing book,-,"POST /loans {B99,...}",none,404 BOOK_NOT_FOUND (E09)
+"Same alias, same title twice",B3 available 2 of 3 after first borrow,"POST /loans {B3, wren, day 2}",none,409 DUPLICATE_ACTIVE_LOAN (E14)
+Return loan 1,B2 available 0,POST /loans/1/return,returned = 1,200; B2 available 1 (E19)
+Return loan 1 again,B2 available 1 of 1,POST /loans/1/return,none,"409 ALREADY_RETURNED; B2 still 1 of 1, not 2 (E20, E21)"
+Overdue day 10,"B2 loan due day 10, B3 loan due day 8",GET /loans/overdue?current_day=10,none (derived),"only B3 loan, 2 days overdue (E16)"
+Overdue day 11,same,GET /loans/overdue?current_day=11,none (derived),B2 loan overdue by 1 and B3 loan by 3 (E17)
+Search,-,GET /books?q=dEsIgN,none,200 [B2] (E03)

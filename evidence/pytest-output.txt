@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/LibraryLendingAPI/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/LibraryLendingAPI
+plugins: anyio-4.16.0
+collecting ... collected 30 items
+
+tests/test_api.py::test_list_books_returns_seed_catalogue PASSED         [  3%]
+tests/test_api.py::test_search_is_case_insensitive_and_partial PASSED    [  6%]
+tests/test_api.py::test_search_treats_percent_literally PASSED           [ 10%]
+tests/test_api.py::test_get_book_by_id PASSED                            [ 13%]
+tests/test_api.py::test_get_missing_book_returns_404 PASSED              [ 16%]
+tests/test_api.py::test_borrow_success_sets_due_day_and_reduces_availability PASSED [ 20%]
+tests/test_api.py::test_borrow_one_copy_book_twice_is_refused PASSED     [ 23%]
+tests/test_api.py::test_borrow_nonexistent_book_is_404_and_writes_nothing PASSED [ 26%]
+tests/test_api.py::test_same_alias_cannot_hold_two_copies_of_same_title PASSED [ 30%]
+tests/test_api.py::test_invalid_borrow_requests_are_rejected_before_any_write PASSED [ 33%]
+tests/test_api.py::test_malformed_json_is_422_not_500 PASSED             [ 36%]
+tests/test_api.py::test_return_success_restores_availability PASSED      [ 40%]
+tests/test_api.py::test_duplicate_return_is_refused_and_stock_not_inflated PASSED [ 43%]
+tests/test_api.py::test_return_unknown_loan_is_404 PASSED                [ 46%]
+tests/test_api.py::test_return_non_numeric_loan_id_is_422 PASSED         [ 50%]
+tests/test_api.py::test_book_can_be_borrowed_again_after_return PASSED   [ 53%]
+tests/test_api.py::test_overdue_boundary_matches_brief_worked_example PASSED [ 56%]
+tests/test_api.py::test_starter_kit_example_day1_due_day8_overdue_day9 PASSED [ 60%]
+tests/test_api.py::test_returned_loans_are_never_overdue PASSED          [ 63%]
+tests/test_api.py::test_overdue_is_recomputed_per_request_and_not_stored PASSED [ 66%]
+tests/test_api.py::test_overdue_requires_valid_current_day PASSED        [ 70%]
+tests/test_api.py::test_availability_is_total_minus_active_loans PASSED  [ 73%]
+tests/test_api.py::test_data_survives_application_restart PASSED         [ 76%]
+tests/test_api.py::test_unknown_route_and_wrong_method_use_controlled_errors PASSED [ 80%]
+tests/test_api.py::test_unexpected_error_returns_json_500_without_stack_trace PASSED [ 83%]
+tests/test_api.py::test_health PASSED                                    [ 86%]
+tests/test_api.py::test_concurrent_borrows_cannot_oversell_last_copy PASSED [ 90%]
+tests/test_api.py::test_reset_restores_seed_state PASSED                 [ 93%]
+tests/test_api.py::test_out_of_range_loan_ids_are_422_not_500 PASSED     [ 96%]
+tests/test_api.py::test_importing_app_package_does_not_create_a_database PASSED [100%]
+
+============================== 30 passed in 0.99s ==============================

@@ -1,0 +1,7 @@
+﻿Module or issue,Responsibility,Refactor,Regression evidence,Log event
+app/main.py,routes + uniform JSON error handlers,built separate from rules from the start (no refactor of earlier prototype was needed),30 tests passing,controlled_error code= status=; unexpected_error type=
+app/service.py,"business rules, derived availability/overdue, transactions",SQL kept out of routes,borrow/return/overdue tests,loan_created loan_id= book_id=; loan_returned loan_id=
+app/db.py,"schema, seed, reset, connections",one place defines schema,restart + reset tests,-
+app/errors.py,"controlled errors (status, code, message)",one shape for all refusals,every refusal test asserts code,"code only, never borrower alias"
+Issue: capture script bytes bug,evidence script,bytes body stored as text,26/26 PASS re-run,-
+Issue: TestClient deprecation warning,dev dependency,httpx -> httpx2==2.18.1,pytest re-run without warning,-

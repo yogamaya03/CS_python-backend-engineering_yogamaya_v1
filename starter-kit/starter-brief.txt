@@ -1,0 +1,1 @@
+Books:B1 Python Basics copies2;B2 Design Notes copies1;B3 Data Stories copies3. Loan:id,book_id,borrower_alias,checkout_day,due_day,returned. Loan period7project days. Required:list/search,borrow,return,overdue report. Use fictional aliases;no public hosting. Overdue means current_day>due_day and not returned.

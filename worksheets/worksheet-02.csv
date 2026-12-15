@@ -1,0 +1,5 @@
+﻿Record,Validation,Storage location,Restart check,Error handling
+Book (seed),id and title from data/books.csv; title unique,"SQLite data/library.db, table books",E26 / test_data_survives_application_restart: book count stays 3 after restart,startup seeds only if books table is empty
+Copy (seed),one row per total_copies in CSV,table copies (6 rows),"reset script prints books 3, copies 6",foreign key to books
+Loan,"book_id exists (404 before any write); alias matches [A-Za-z0-9_-]{1,32}; checkout_day strict int 1..1,000,000; unknown fields rejected",table loans,E25: overdue report identical after stopping and restarting the server,"422 for malformed values, 404 unknown book, 409 business refusals; transaction rolled back on any refusal"
+Reset,-,scripts/seed.py --reset wipes loans/copies/books and re-seeds from data/books.csv,test_reset_restores_seed_state,ids restart at 1

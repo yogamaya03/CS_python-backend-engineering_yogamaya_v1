@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph STORED["STORED in SQLite (facts)"]
+    B["<b>books</b><br/>id (B1..B3) PK<br/>title"]
+    C["<b>copies</b><br/>id PK<br/>book_id FK"]
+    L["<b>loans</b><br/>id PK<br/>book_id FK<br/>borrower_alias<br/>checkout_day<br/>due_day = checkout_day + 7<br/>returned (0/1)"]
+  end
+  subgraph DERIVED["DERIVED on every read (never stored)"]
+    A["<b>available_copies</b><br/>= COUNT(copies of book)<br/>− COUNT(loans of book WHERE returned = 0)"]
+    O["<b>overdue</b><br/>= current_day &gt; due_day<br/>AND returned = 0<br/>(current_day is a request parameter)"]
+  end
+  B -- "1 : many" --> C
+  B -- "1 : many" --> L
+  C -.-> A
+  L -.-> A
+  L -.-> O
+  classDef stored fill:#e8f0fe,stroke:#3367d6,color:#111;
+  classDef derived fill:#fff4e5,stroke:#e08a00,stroke-dasharray:5 3,color:#111;
+  class B,C,L stored;
+  class A,O derived;

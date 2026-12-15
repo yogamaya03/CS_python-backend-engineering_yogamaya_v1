@@ -1,0 +1,562 @@
+[
+  {
+    "id": "E01",
+    "title": "Health check",
+    "method": "GET",
+    "path": "/health",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "status": "ok"
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E02",
+    "title": "List all books (6 copies available in total)",
+    "method": "GET",
+    "path": "/books",
+    "request_body": null,
+    "expected": "HTTP 200. B1=2, B2=1, B3=3 available.",
+    "actual_status": 200,
+    "actual_response": [
+      {
+        "id": "B1",
+        "title": "Python Basics",
+        "total_copies": 2,
+        "active_loans": 0,
+        "available_copies": 2
+      },
+      {
+        "id": "B2",
+        "title": "Design Notes",
+        "total_copies": 1,
+        "active_loans": 0,
+        "available_copies": 1
+      },
+      {
+        "id": "B3",
+        "title": "Data Stories",
+        "total_copies": 3,
+        "active_loans": 0,
+        "available_copies": 3
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E03",
+    "title": "Search, case-insensitive",
+    "method": "GET",
+    "path": "/books?q=dEsIgN",
+    "request_body": null,
+    "expected": "HTTP 200. Only B2 Design Notes.",
+    "actual_status": 200,
+    "actual_response": [
+      {
+        "id": "B2",
+        "title": "Design Notes",
+        "total_copies": 1,
+        "active_loans": 0,
+        "available_copies": 1
+      }
+    ],
+    "result": "PASS"
+  },
+  {
+    "id": "E04",
+    "title": "Look up one book",
+    "method": "GET",
+    "path": "/books/B2",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "id": "B2",
+      "title": "Design Notes",
+      "total_copies": 1,
+      "active_loans": 0,
+      "available_copies": 1
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E05",
+    "title": "REFUSAL: look up a missing book",
+    "method": "GET",
+    "path": "/books/B99",
+    "request_body": null,
+    "expected": "HTTP 404.",
+    "actual_status": 404,
+    "actual_response": {
+      "error": {
+        "code": "BOOK_NOT_FOUND",
+        "message": "No book with id 'B99' exists."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E06",
+    "title": "Borrow the only copy of B2 (checkout day 3 -> due day 10)",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B2",
+      "borrower_alias": "finch",
+      "checkout_day": 3
+    },
+    "expected": "HTTP 201. due_day 10, returned false.",
+    "actual_status": 201,
+    "actual_response": {
+      "id": 1,
+      "book_id": "B2",
+      "borrower_alias": "finch",
+      "checkout_day": 3,
+      "due_day": 10,
+      "returned": false
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E07",
+    "title": "Availability of B2 is now derived as 0",
+    "method": "GET",
+    "path": "/books/B2",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "id": "B2",
+      "title": "Design Notes",
+      "total_copies": 1,
+      "active_loans": 1,
+      "available_copies": 0
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E08",
+    "title": "REFUSAL: second borrow of one-copy book while first is out",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B2",
+      "borrower_alias": "heron",
+      "checkout_day": 4
+    },
+    "expected": "HTTP 409.",
+    "actual_status": 409,
+    "actual_response": {
+      "error": {
+        "code": "NO_COPIES_AVAILABLE",
+        "message": "All copies of book 'B2' are currently on loan."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E09",
+    "title": "REFUSAL: borrow nonexistent book",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B99",
+      "borrower_alias": "finch",
+      "checkout_day": 3
+    },
+    "expected": "HTTP 404.",
+    "actual_status": 404,
+    "actual_response": {
+      "error": {
+        "code": "BOOK_NOT_FOUND",
+        "message": "No book with id 'B99' exists."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E10",
+    "title": "REFUSAL: missing borrower_alias",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B1",
+      "checkout_day": 3
+    },
+    "expected": "HTTP 422.",
+    "actual_status": 422,
+    "actual_response": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "The request is invalid. Nothing was changed.",
+        "details": [
+          {
+            "field": "borrower_alias",
+            "problem": "Field required"
+          }
+        ]
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E11",
+    "title": "REFUSAL: checkout_day 0 (must be positive)",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B1",
+      "borrower_alias": "finch",
+      "checkout_day": 0
+    },
+    "expected": "HTTP 422.",
+    "actual_status": 422,
+    "actual_response": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "The request is invalid. Nothing was changed.",
+        "details": [
+          {
+            "field": "checkout_day",
+            "problem": "Input should be greater than or equal to 1"
+          }
+        ]
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E12",
+    "title": "REFUSAL: malformed JSON body",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": "{not json",
+    "expected": "HTTP 422.",
+    "actual_status": 422,
+    "actual_response": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "The request is invalid. Nothing was changed.",
+        "details": [
+          {
+            "field": "1",
+            "problem": "JSON decode error"
+          }
+        ]
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E13",
+    "title": "Borrow B3 once",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B3",
+      "borrower_alias": "wren",
+      "checkout_day": 1
+    },
+    "expected": "HTTP 201.",
+    "actual_status": 201,
+    "actual_response": {
+      "id": 2,
+      "book_id": "B3",
+      "borrower_alias": "wren",
+      "checkout_day": 1,
+      "due_day": 8,
+      "returned": false
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E14",
+    "title": "REFUSAL: same alias borrows second copy of same title",
+    "method": "POST",
+    "path": "/loans",
+    "request_body": {
+      "book_id": "B3",
+      "borrower_alias": "wren",
+      "checkout_day": 2
+    },
+    "expected": "HTTP 409.",
+    "actual_status": 409,
+    "actual_response": {
+      "error": {
+        "code": "DUPLICATE_ACTIVE_LOAN",
+        "message": "This borrower already has an active loan for book 'B3'."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E15",
+    "title": "Overdue report on day 8: nothing overdue yet",
+    "method": "GET",
+    "path": "/loans/overdue?current_day=8",
+    "request_body": null,
+    "expected": "HTTP 200. Day 8: nothing overdue (B3 loan due day 8, B2 due day 10).",
+    "actual_status": 200,
+    "actual_response": {
+      "current_day": 8,
+      "count": 0,
+      "overdue_loans": []
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E16",
+    "title": "Overdue report on day 10: B3 loan (due 8) is overdue by 2; B2 loan (due day 10) is NOT overdue on its due day",
+    "method": "GET",
+    "path": "/loans/overdue?current_day=10",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "current_day": 10,
+      "count": 1,
+      "overdue_loans": [
+        {
+          "id": 2,
+          "book_id": "B3",
+          "borrower_alias": "wren",
+          "checkout_day": 1,
+          "due_day": 8,
+          "returned": false,
+          "days_overdue": 2
+        }
+      ]
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E17",
+    "title": "Overdue on day 11: B2 loan now overdue by 1 (11 > 10)",
+    "method": "GET",
+    "path": "/loans/overdue?current_day=11",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "current_day": 11,
+      "count": 2,
+      "overdue_loans": [
+        {
+          "id": 2,
+          "book_id": "B3",
+          "borrower_alias": "wren",
+          "checkout_day": 1,
+          "due_day": 8,
+          "returned": false,
+          "days_overdue": 3
+        },
+        {
+          "id": 1,
+          "book_id": "B2",
+          "borrower_alias": "finch",
+          "checkout_day": 3,
+          "due_day": 10,
+          "returned": false,
+          "days_overdue": 1
+        }
+      ]
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E18",
+    "title": "REFUSAL: overdue without current_day",
+    "method": "GET",
+    "path": "/loans/overdue",
+    "request_body": null,
+    "expected": "HTTP 422.",
+    "actual_status": 422,
+    "actual_response": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "The request is invalid. Nothing was changed.",
+        "details": [
+          {
+            "field": "query.current_day",
+            "problem": "Field required"
+          }
+        ]
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E19",
+    "title": "Return the B2 loan",
+    "method": "POST",
+    "path": "/loans/1/return",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "id": 1,
+      "book_id": "B2",
+      "borrower_alias": "finch",
+      "checkout_day": 3,
+      "due_day": 10,
+      "returned": true
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E20",
+    "title": "REFUSAL: return the same loan a second time",
+    "method": "POST",
+    "path": "/loans/1/return",
+    "request_body": null,
+    "expected": "HTTP 409.",
+    "actual_status": 409,
+    "actual_response": {
+      "error": {
+        "code": "ALREADY_RETURNED",
+        "message": "Loan 1 has already been returned."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E21",
+    "title": "Stock was not inflated by the duplicate return (B2 available = 1 of 1)",
+    "method": "GET",
+    "path": "/books/B2",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "id": "B2",
+      "title": "Design Notes",
+      "total_copies": 1,
+      "active_loans": 0,
+      "available_copies": 1
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E22",
+    "title": "REFUSAL: return an unknown loan",
+    "method": "POST",
+    "path": "/loans/999/return",
+    "request_body": null,
+    "expected": "HTTP 404.",
+    "actual_status": 404,
+    "actual_response": {
+      "error": {
+        "code": "LOAN_NOT_FOUND",
+        "message": "No loan with id 999 exists."
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E23",
+    "title": "Returned loan no longer overdue on day 11",
+    "method": "GET",
+    "path": "/loans/overdue?current_day=11",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "current_day": 11,
+      "count": 1,
+      "overdue_loans": [
+        {
+          "id": 2,
+          "book_id": "B3",
+          "borrower_alias": "wren",
+          "checkout_day": 1,
+          "due_day": 8,
+          "returned": false,
+          "days_overdue": 3
+        }
+      ]
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E24",
+    "title": "REFUSAL: unknown route gives controlled JSON error",
+    "method": "GET",
+    "path": "/nope",
+    "request_body": null,
+    "expected": "HTTP 404.",
+    "actual_status": 404,
+    "actual_response": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Not Found"
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E27",
+    "title": "REFUSAL: loan id too large for the database -> 422 (not a crash)",
+    "method": "GET",
+    "path": "/loans/99999999999999999999",
+    "request_body": null,
+    "expected": "HTTP 422.",
+    "actual_status": 422,
+    "actual_response": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "The request is invalid. Nothing was changed.",
+        "details": [
+          {
+            "field": "path.loan_id",
+            "problem": "Input should be less than or equal to 9223372036854775807"
+          }
+        ]
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E25",
+    "title": "After STOPPING and RESTARTING the server: overdue report unchanged",
+    "method": "GET",
+    "path": "/loans/overdue?current_day=11",
+    "request_body": null,
+    "expected": "HTTP 200. Identical to E23 response (data persisted in SQLite).",
+    "actual_status": 200,
+    "actual_response": {
+      "current_day": 11,
+      "count": 1,
+      "overdue_loans": [
+        {
+          "id": 2,
+          "book_id": "B3",
+          "borrower_alias": "wren",
+          "checkout_day": 1,
+          "due_day": 8,
+          "returned": false,
+          "days_overdue": 3
+        }
+      ]
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "E26",
+    "title": "After restart: B3 still has 2 of 3 copies available (not re-seeded)",
+    "method": "GET",
+    "path": "/books/B3",
+    "request_body": null,
+    "expected": "HTTP 200.",
+    "actual_status": 200,
+    "actual_response": {
+      "id": "B3",
+      "title": "Data Stories",
+      "total_copies": 3,
+      "active_loans": 1,
+      "available_copies": 2
+    },
+    "result": "PASS"
+  }
+]

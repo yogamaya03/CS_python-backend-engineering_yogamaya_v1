@@ -1,0 +1,9 @@
+﻿Workflow,Command or request,Expected response,Reset step
+Setup (Windows CMD),python -m venv venv  then  venv\Scripts\activate  then  python -m pip install -r requirements-dev.txt,packages install without error,delete venv folder and repeat
+Seed / reset,python scripts\seed.py --reset,"books 3, copies 6, loans 0",same command
+Start,python -m uvicorn main:app --port 8000,"http://127.0.0.1:8000/health -> {""status"":""ok""}",Ctrl+C to stop
+Borrow,"POST /loans {B2, finch, checkout_day 3}","201, due_day 10",seed.py --reset
+Overdue boundary,GET /loans/overdue?current_day=10 then =11,count 0 then 1,seed.py --reset
+Return then return again,POST /loans/1/return twice,200 then 409 ALREADY_RETURNED,seed.py --reset
+Run tests,python -m pytest -v,30 passed,none needed (tests use temporary databases)
+Regenerate evidence,python scripts\capture_examples.py,27/27 PASS,uses a throwaway database
